@@ -18,13 +18,11 @@ export default function CreateAssignmentPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { subscribe } = useWebSocket();
 
-  // Step 1
   const [step1, setStep1] = useState<CreateAssignmentStep1>({
     title: '', subject: '', className: '', schoolName: 'Delhi Public School', dueDate: '',
   });
   const [step1Errors, setStep1Errors] = useState<Partial<Record<keyof CreateAssignmentStep1, string>>>({});
 
-  // Step 2
   const [questionTypes, setQuestionTypes] = useState<QuestionType[]>([
     { type: 'Multiple Choice Questions', numberOfQuestions: 4, marksPerQuestion: 4 },
     { type: 'Short Questions', numberOfQuestions: 4, marksPerQuestion: 4 },
@@ -34,56 +32,38 @@ export default function CreateAssignmentPage() {
   const [step2Errors, setStep2Errors] = useState<{ questionTypes?: string }>({});
 
   const validateStep1 = () => {
-    const errors: typeof step1Errors = {};
-    if (!step1.title.trim()) errors.title = 'Title is required';
-    setStep1Errors(errors);
-    return Object.keys(errors).length === 0;
+    const errs: typeof step1Errors = {};
+    if (!step1.title.trim()) errs.title = 'Title is required';
+    setStep1Errors(errs);
+    return !Object.keys(errs).length;
   };
 
   const validateStep2 = () => {
-    const errors: typeof step2Errors = {};
-    if (questionTypes.length === 0) errors.questionTypes = 'Add at least one question type';
+    const errs: typeof step2Errors = {};
+    if (!questionTypes.length) errs.questionTypes = 'Add at least one question type';
     for (const qt of questionTypes) {
       if (qt.numberOfQuestions < 1 || qt.marksPerQuestion < 1) {
-        errors.questionTypes = 'All question types must have at least 1 question and 1 mark';
+        errs.questionTypes = 'Each type needs ≥1 question and ≥1 mark';
         break;
       }
     }
-    setStep2Errors(errors);
-    return Object.keys(errors).length === 0;
-  };
-
-  const handleNext = () => {
-    if (step === 0 && validateStep1()) setStep(1);
-  };
-
-  const handleBack = () => {
-    if (step === 0) router.push('/assignments');
-    else setStep(step - 1);
+    setStep2Errors(errs);
+    return !Object.keys(errs).length;
   };
 
   const handleSubmit = async () => {
     if (!validateStep2()) return;
     setIsSubmitting(true);
-
     try {
-      const formData = buildFormData({
-        ...step1,
-        questionTypes,
-        additionalInstructions,
-        file,
-      });
-
-      const res = await assignmentsApi.create(formData);
-      const assignment = res.data.data;
-
-      if (assignment?._id) {
-        subscribe(assignment._id);
-        toast.success('Assignment created! Generating questions...');
+      const fd = buildFormData({ ...step1, questionTypes, additionalInstructions, file });
+      const res = await assignmentsApi.create(fd);
+      if (res.data.data?._id) {
+        subscribe(res.data.data._id);
+        toast.success('Assignment created! AI is generating questions…');
         router.push('/assignments');
       }
-    } catch (error: unknown) {
-      const msg = (error as { response?: { data?: { message?: string } } })?.response?.data?.message || 'Failed to create assignment';
+    } catch (err: unknown) {
+      const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message || 'Failed to create';
       toast.error(msg);
     } finally {
       setIsSubmitting(false);
@@ -91,38 +71,35 @@ export default function CreateAssignmentPage() {
   };
 
   return (
-    <div className="flex flex-col h-full">
+    <div className="flex flex-col h-full overflow-hidden">
       <Header showBack backHref="/assignments" breadcrumb="Assignment" />
 
       <div className="flex-1 overflow-y-auto">
-        <div className="max-w-2xl mx-auto px-6 py-6">
+        <div className="max-w-[700px] mx-auto px-6 py-6">
+
           {/* Page title */}
           <div className="flex items-center gap-2 mb-5">
             <div className="w-2 h-2 rounded-full bg-green-500" />
             <div>
-              <h1 className="text-[16px] font-bold text-neutral-900">Create Assignment</h1>
-              <p className="text-[12px] text-neutral-500">Set up a new assignment for your students</p>
+              <h1 className="text-[16px] font-bold text-neutral-900 leading-tight">Create Assignment</h1>
+              <p className="text-[12px] text-neutral-500 mt-0.5">Set up a new assignment for your students</p>
             </div>
           </div>
 
-          {/* Progress bar */}
+          {/* 2-step progress bar */}
           <div className="flex gap-2 mb-6">
-            {STEPS.map((s, i) => (
+            {STEPS.map((_, i) => (
               <div
-                key={s}
-                className={`h-1.5 flex-1 rounded-full transition-all duration-300 ${
-                  i <= step ? 'bg-neutral-900' : 'bg-neutral-200'
-                }`}
+                key={i}
+                className={`h-[5px] flex-1 rounded-full transition-all duration-300 ${i <= step ? 'bg-neutral-900' : 'bg-neutral-200'}`}
               />
             ))}
           </div>
 
-          {/* Form card */}
-          <div className="bg-white rounded-2xl border border-neutral-200 p-6 shadow-card">
+          {/* Card */}
+          <div className="bg-white rounded-2xl border border-neutral-200 p-6 shadow-[0_1px_4px_rgba(0,0,0,0.06)]">
             <div className="mb-5">
-              <h2 className="text-[15px] font-bold text-neutral-900">
-                {step === 0 ? 'Basic Information' : 'Assignment Details'}
-              </h2>
+              <h2 className="text-[15px] font-bold text-neutral-900 leading-tight">Assignment Details</h2>
               <p className="text-[12px] text-neutral-500 mt-0.5">
                 {step === 0 ? 'General details about your assignment' : 'Basic information about your assignment'}
               </p>
@@ -131,7 +108,7 @@ export default function CreateAssignmentPage() {
             {step === 0 ? (
               <Step1BasicInfo
                 data={step1}
-                onChange={(d) => setStep1((prev) => ({ ...prev, ...d }))}
+                onChange={d => setStep1(p => ({ ...p, ...d }))}
                 errors={step1Errors}
               />
             ) : (
@@ -149,40 +126,34 @@ export default function CreateAssignmentPage() {
         </div>
       </div>
 
-      {/* Footer nav */}
-      <div className="border-t border-neutral-200 bg-white px-6 py-4 flex items-center justify-between">
+      {/* Bottom nav */}
+      <div className="border-t border-neutral-200 bg-white px-6 py-4 flex items-center justify-between flex-shrink-0">
         <button
-          onClick={handleBack}
-          className="flex items-center gap-2 px-5 py-2.5 border border-neutral-200 rounded-full text-[13px] font-medium text-neutral-700 hover:bg-neutral-50 transition-colors"
+          onClick={() => step === 0 ? router.push('/assignments') : setStep(0)}
+          className="flex items-center gap-2 px-5 py-[10px] border border-neutral-300 rounded-full text-[13px] font-semibold text-neutral-700 hover:bg-neutral-50 transition-colors"
         >
-          <ArrowLeft size={14} />
+          <ArrowLeft size={13} />
           Previous
         </button>
 
         {step < STEPS.length - 1 ? (
           <button
-            onClick={handleNext}
-            className="flex items-center gap-2 px-6 py-2.5 bg-neutral-900 hover:bg-neutral-800 text-white rounded-full text-[13px] font-semibold transition-colors"
+            onClick={() => validateStep1() && setStep(1)}
+            className="flex items-center gap-2 px-6 py-[10px] bg-neutral-900 hover:bg-neutral-800 text-white rounded-full text-[13px] font-semibold transition-colors"
           >
             Next
-            <ArrowRight size={14} />
+            <ArrowRight size={13} />
           </button>
         ) : (
           <button
             onClick={handleSubmit}
             disabled={isSubmitting}
-            className="flex items-center gap-2 px-6 py-2.5 bg-neutral-900 hover:bg-neutral-800 disabled:opacity-60 text-white rounded-full text-[13px] font-semibold transition-colors"
+            className="flex items-center gap-2 px-6 py-[10px] bg-neutral-900 hover:bg-neutral-800 disabled:opacity-60 text-white rounded-full text-[13px] font-semibold transition-colors"
           >
             {isSubmitting ? (
-              <>
-                <div className="w-3.5 h-3.5 border-2 border-white/40 border-t-white rounded-full spinner" />
-                Generating...
-              </>
+              <><div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />Generating…</>
             ) : (
-              <>
-                <Sparkles size={14} className="text-brand-orange" />
-                Generate Paper
-              </>
+              <><Sparkles size={13} className="text-[#F05A28]" />Generate Paper</>
             )}
           </button>
         )}
