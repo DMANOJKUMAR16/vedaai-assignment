@@ -1,55 +1,56 @@
 'use client';
 import { useRouter } from 'next/navigation';
-import { Plus } from 'lucide-react';
 
 export default function EmptyState() {
   const router = useRouter();
   return (
-    <div className="flex-1 flex items-center justify-center min-h-[60vh]">
-      <div className="flex flex-col items-center text-center max-w-[340px] px-4 fade-in">
-        {/* Illustration */}
-        <div className="w-48 h-40 mb-7 relative">
-          <svg viewBox="0 0 192 160" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-full">
-            <circle cx="96" cy="80" r="65" fill="#EBEBF0"/>
-            {/* Back card */}
-            <rect x="112" y="24" width="42" height="30" rx="6" fill="white" stroke="#E5E5E5" strokeWidth="1.5"/>
-            <circle cx="121" cy="38" r="4.5" fill="#E5E5E5"/>
-            <rect x="128" y="34" width="18" height="2.5" rx="1.25" fill="#E5E5E5"/>
-            <rect x="128" y="39" width="12" height="2.5" rx="1.25" fill="#E5E5E5"/>
-            {/* Document */}
-            <rect x="60" y="30" width="70" height="86" rx="6" fill="white" stroke="#E5E5E5" strokeWidth="1.5"/>
-            <rect x="69" y="42" width="36" height="5" rx="2.5" fill="#262626"/>
-            <rect x="69" y="53" width="52" height="3" rx="1.5" fill="#E5E5E5"/>
-            <rect x="69" y="60" width="44" height="3" rx="1.5" fill="#E5E5E5"/>
-            <rect x="69" y="67" width="48" height="3" rx="1.5" fill="#E5E5E5"/>
-            <rect x="69" y="74" width="40" height="3" rx="1.5" fill="#E5E5E5"/>
-            {/* Magnifier */}
-            <circle cx="90" cy="92" r="26" fill="white" fillOpacity="0.95" stroke="#D4D4D4" strokeWidth="1.5"/>
-            <circle cx="90" cy="92" r="18" fill="white" stroke="#EBEBF0" strokeWidth="1.5"/>
-            <circle cx="90" cy="92" r="13" fill="#FEE2E2"/>
-            <path d="M84 86l12 12M96 86L84 98" stroke="#EF4444" strokeWidth="2.5" strokeLinecap="round"/>
-            <line x1="108" y1="109" x2="119" y2="120" stroke="#A3A3A3" strokeWidth="4" strokeLinecap="round"/>
-            {/* Sparkle */}
-            <path d="M55 65L57 61L59 65L63 67L59 69L57 73L55 69L51 67Z" fill="#3B82F6" opacity="0.85"/>
-            <circle cx="140" cy="104" r="4" fill="#3B82F6" opacity="0.55"/>
-            {/* Pencil swirl */}
-            <path d="M55 48 Q51 40 62 38" stroke="#262626" strokeWidth="1.5" strokeLinecap="round" fill="none"/>
-          </svg>
-        </div>
+    <div className="flex flex-col items-center justify-center text-center py-16 fade-in">
+      {/* Figma illustration - magnifier with X on document */}
+      <svg width="220" height="180" viewBox="0 0 220 180" fill="none" xmlns="http://www.w3.org/2000/svg" className="mb-6">
+        {/* Circle background */}
+        <circle cx="110" cy="92" r="72" fill="#EBEBF0"/>
+        {/* Small card (top right) */}
+        <rect x="148" y="30" width="48" height="34" rx="7" fill="white" stroke="#E4E4E7" strokeWidth="1.5"/>
+        <circle cx="160" cy="46" r="5" fill="#E4E4E7"/>
+        <rect x="169" y="41" width="20" height="3" rx="1.5" fill="#E4E4E7"/>
+        <rect x="169" y="47" width="14" height="3" rx="1.5" fill="#E4E4E7"/>
+        {/* Main document */}
+        <rect x="66" y="32" width="76" height="96" rx="7" fill="white" stroke="#E4E4E7" strokeWidth="1.5"/>
+        <rect x="77" y="46" width="40" height="6" rx="3" fill="#27272A"/>
+        <rect x="77" y="58" width="56" height="3.5" rx="1.75" fill="#E4E4E7"/>
+        <rect x="77" y="65" width="48" height="3.5" rx="1.75" fill="#E4E4E7"/>
+        <rect x="77" y="72" width="52" height="3.5" rx="1.75" fill="#E4E4E7"/>
+        <rect x="77" y="79" width="44" height="3.5" rx="1.75" fill="#E4E4E7"/>
+        <rect x="77" y="86" width="50" height="3.5" rx="1.75" fill="#E4E4E7"/>
+        {/* Magnifier glass */}
+        <circle cx="102" cy="108" r="30" fill="white" fillOpacity="0.92" stroke="#D4D4D8" strokeWidth="2"/>
+        <circle cx="102" cy="108" r="22" fill="white" stroke="#EBEBF0" strokeWidth="1.5"/>
+        {/* X circle */}
+        <circle cx="102" cy="108" r="16" fill="#FEE2E2"/>
+        <path d="M95 101l14 14M109 101l-14 14" stroke="#EF4444" strokeWidth="3" strokeLinecap="round"/>
+        {/* Handle */}
+        <line x1="122" y1="126" x2="135" y2="139" stroke="#A1A1AA" strokeWidth="5" strokeLinecap="round"/>
+        {/* Sparkle blue */}
+        <path d="M58 76L60.5 70L63 76L69 78.5L63 81L60.5 87L58 81L52 78.5Z" fill="#3B82F6" opacity="0.8"/>
+        {/* Blue dot */}
+        <circle cx="158" cy="120" r="4.5" fill="#3B82F6" opacity="0.55"/>
+        {/* Pencil curl */}
+        <path d="M60 58 Q56 48 68 45" stroke="#27272A" strokeWidth="1.8" strokeLinecap="round" fill="none"/>
+      </svg>
 
-        <h3 className="text-[18px] font-bold text-neutral-900 mb-2 leading-tight">No assignments yet</h3>
-        <p className="text-[13px] text-neutral-500 leading-relaxed mb-8">
-          Create your first assignment to start collecting and grading student submissions. You can set up rubrics, define marking criteria, and let AI assist with grading.
-        </p>
-
-        <button
-          onClick={() => router.push('/assignments/create')}
-          className="flex items-center gap-2 bg-neutral-900 hover:bg-neutral-800 text-white text-[13px] font-semibold px-6 py-[11px] rounded-full transition-colors shadow-sm"
-        >
-          <Plus size={14}/>
-          Create Your First Assignment
-        </button>
-      </div>
+      <h3 style={{ fontSize: 18, fontWeight: 700, color: '#18181B', marginBottom: 8 }}>
+        No assignments yet
+      </h3>
+      <p style={{ fontSize: 13, color: '#71717A', lineHeight: '20px', maxWidth: 340, marginBottom: 28 }}>
+        Create your first assignment to start collecting and grading student submissions. You can set up rubrics, define marking criteria, and let AI assist with grading.
+      </p>
+      <button
+        onClick={() => router.push('/assignments/create')}
+        className="flex items-center gap-[7px] bg-[#18181B] hover:bg-[#27272A] text-white rounded-full px-7 transition-colors"
+        style={{ fontSize: 13, fontWeight: 600, paddingTop: 11, paddingBottom: 11 }}>
+        <span style={{ fontSize: 18, lineHeight: 1, marginTop: -1 }}>+</span>
+        Create Your First Assignment
+      </button>
     </div>
   );
 }
